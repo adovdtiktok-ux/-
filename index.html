@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Для принцессы ❤️</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+  font-family: monospace;
+  color: #00ffcc;
+}
+
+/* ===== Код пролистывается ===== */
+#code {
+  white-space: pre;
+  font-size: 14px;
+  padding: 20px;
+  height: 100%;
+  overflow: hidden;
+  animation: scroll 6s linear forwards;
+}
+
+@keyframes scroll {
+  from { transform: translateY(100%); }
+  to { transform: translateY(-100%); }
+}
+
+/* ===== Сцена для сердца ===== */
+#scene {
+  display: none;
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+}
+
+/* ===== 3D сердце ===== */
+#heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateX(0deg) rotateY(0deg);
+  animation: rotateHeart 8s infinite linear, pulse 1.5s infinite ease-in-out;
+}
+
+@keyframes rotateHeart {
+  0% { transform: translate(-50%, -50%) rotateX(0deg) rotateY(0deg); }
+  50% { transform: translate(-50%, -50%) rotateX(20deg) rotateY(20deg); }
+  100% { transform: translate(-50%, -50%) rotateX(0deg) rotateY(0deg); }
+}
+
+@keyframes pulse {
+  0%,100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.15); }
+}
+
+.dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: red;
+  transform: rotate(45deg);
+  opacity: 0.9;
+  border-radius: 2px;
+}
+
+/* ===== Текст сверху ===== */
+#text {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ff3399;
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  opacity: 0;
+}
+</style>
+</head>
+<body>
+
+<div id="code"></div>
+
+<div id="scene">
+  <div id="heart"></div>
+  <div id="text">Люблю тебя, моя принцесса</div>
+</div>
+
+<script>
+// ===== Код пролистывается =====
+const codeLines = [];
+for(let i=0;i<300;i++){
+  codeLines.push(`if (love > ${i}) { heart.beat(); }`);
+}
+document.getElementById("code").textContent = codeLines.join("\n");
+
+// ===== Сердце =====
+function createHeart() {
+  const heart = document.getElementById("heart");
+  const points = [];
+  // Генерация контура сердца
+  for(let t=0; t<Math.PI*2; t+=0.1){
+    const x = 16*Math.pow(Math.sin(t),3);
+    const y = -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    points.push({x, y});
+  }
+  // Создание “диамантов” по Z
+  points.forEach(p=>{
+    for(let z=-30; z<=30; z+=5){
+      const d = document.createElement("div");
+      d.className = "dot";
+      d.style.left = (p.x*8)+"px";
+      d.style.top = (p.y*8)+"px";
+      d.style.transform = `translate3d(${p.x*8}px, ${p.y*8}px, ${z}px) rotate(45deg)`;
+      heart.appendChild(d);
+    }
+  });
+}
+
+// ===== Текст появляется плавно =====
+function showText() {
+  const text = document.getElementById("text");
+  let opacity = 0;
+  const interval = setInterval(()=>{
+    opacity+=0.02;
+    text.style.opacity=opacity;
+    if(opacity>=1) clearInterval(interval);
+  },50);
+}
+
+// ===== Переход от кода к сцене =====
+setTimeout(()=>{
+  document.getElementById("code").style.display="none";
+  document.getElementById("scene").style.display="block";
+  createHeart();
+  showText();
+},6000);
+</script>
+
+</body>
+</html>
